@@ -1,0 +1,6 @@
+{
+  "name": "Kanban Board",
+  "description": "A simple Kanban board application with drag-and-drop support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
