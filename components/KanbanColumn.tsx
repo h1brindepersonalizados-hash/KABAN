@@ -13,6 +13,7 @@ interface KanbanColumnProps {
   onDragOver: (e: React.DragEvent) => void;
   onDrop: (e: React.DragEvent, status: Task["status"]) => void;
   count: number;
+  onClickTask?: (task: Task) => void;
 }
 
 export default function KanbanColumn({
@@ -25,6 +26,7 @@ export default function KanbanColumn({
   onDragOver,
   onDrop,
   count,
+  onClickTask,
 }: KanbanColumnProps) {
   return (
     <motion.div
@@ -64,6 +66,7 @@ export default function KanbanColumn({
               task={task}
               onDelete={onDeleteTask}
               onStatusChange={onStatusChange}
+              onClick={onClickTask}
             />
           ))
         )}

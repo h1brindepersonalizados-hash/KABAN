@@ -17,9 +17,10 @@ interface TaskCardProps {
   task: Task;
   onDelete: (id: string) => void;
   onStatusChange: (id: string, status: Task["status"]) => void;
+  onClick?: (task: Task) => void;
 }
 
-export default function TaskCard({ task, onDelete, onStatusChange }: TaskCardProps) {
+export default function TaskCard({ task, onDelete, onStatusChange, onClick }: TaskCardProps) {
   const handleDragStart = (e: React.DragEvent) => {
     e.dataTransfer.setData("text/plain", task.id);
   };
@@ -33,6 +34,7 @@ export default function TaskCard({ task, onDelete, onStatusChange }: TaskCardPro
       whileHover={{ scale: 1.02 }}
       draggable
       onDragStart={handleDragStart as any}
+      onClick={() => onClick?.(task)}
       className="bg-white p-3 rounded-lg shadow-sm border border-border/50 cursor-grab active:cursor-grabbing group hover:shadow-md transition-shadow"
     >
       <div className="flex justify-between items-start gap-2 mb-1">
@@ -52,7 +54,10 @@ export default function TaskCard({ task, onDelete, onStatusChange }: TaskCardPro
           variant="ghost"
           size="icon"
           className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 hover:text-red-500 hover:bg-red-50 shrink-0"
-          onClick={() => onDelete(task.id)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(task.id);
+          }}
         >
           <Trash2 className="h-4 w-4" />
         </Button>

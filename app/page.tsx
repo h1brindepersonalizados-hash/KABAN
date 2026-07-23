@@ -20,6 +20,7 @@ export default function Home() {
 
   // Form state
   const [isAddingTask, setIsAddingTask] = useState<Task["status"] | null>(null);
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const [newTaskDescription, setNewTaskDescription] = useState("");
   const [newTaskTime, setNewTaskTime] = useState("");
@@ -56,23 +57,55 @@ export default function Home() {
 
   const handleAddTask = (status: Task["status"]) => {
     setIsAddingTask(status);
+    setEditingTaskId(null);
+    setNewTaskTitle("");
+    setNewTaskDescription("");
+    setNewTaskTime("");
+    setNewTaskDate("");
+    setNewTaskEmoji("");
+  };
+
+  const handleEditTask = (task: Task) => {
+    setEditingTaskId(task.id);
+    setIsAddingTask(null);
+    setNewTaskTitle(task.title);
+    setNewTaskDescription(task.description || "");
+    setNewTaskTime(task.time || "");
+    setNewTaskDate(task.date || "");
+    setNewTaskEmoji(task.emoji || "");
   };
 
   const handleSaveTask = () => {
-    if (!newTaskTitle.trim() || !isAddingTask) return;
+    if (!newTaskTitle.trim()) return;
     
-    const newTask: Task = {
-      id: Math.random().toString(36).substring(2, 9),
-      title: newTaskTitle.trim(),
-      description: newTaskDescription.trim(),
-      status: isAddingTask,
-      emoji: newTaskEmoji,
-      time: newTaskTime,
-      date: newTaskDate,
-    };
+    if (editingTaskId) {
+      setTasks(tasks.map((t) => 
+        t.id === editingTaskId 
+          ? {
+              ...t,
+              title: newTaskTitle.trim(),
+              description: newTaskDescription.trim(),
+              emoji: newTaskEmoji,
+              time: newTaskTime,
+              date: newTaskDate,
+            }
+          : t
+      ));
+    } else if (isAddingTask) {
+      const newTask: Task = {
+        id: Math.random().toString(36).substring(2, 9),
+        title: newTaskTitle.trim(),
+        description: newTaskDescription.trim(),
+        status: isAddingTask,
+        emoji: newTaskEmoji,
+        time: newTaskTime,
+        date: newTaskDate,
+      };
+      setTasks([...tasks, newTask]);
+    }
 
-    setTasks([...tasks, newTask]);
     setIsAddingTask(null);
+    setEditingTaskId(null);
     setNewTaskTitle("");
     setNewTaskDescription("");
     setNewTaskTime("");
@@ -83,6 +116,7 @@ export default function Home() {
 
   const handleCancelAdd = () => {
     setIsAddingTask(null);
+    setEditingTaskId(null);
     setNewTaskTitle("");
     setNewTaskDescription("");
     setNewTaskTime("");
@@ -172,10 +206,10 @@ export default function Home() {
         </div>
       </header>
 
-      {isAddingTask && (
+      {(isAddingTask || editingTaskId) && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
-            <h3 className="text-lg font-semibold mb-4 text-slate-800">Novo Lembrete</h3>
+            <h3 className="text-lg font-semibold mb-4 text-slate-800">{editingTaskId ? "Editar Lembrete" : "Novo Lembrete"}</h3>
             <div className="space-y-4 relative">
               <div>
                 <label className="block text-sm font-medium mb-1 text-slate-700">Título</label>
@@ -271,6 +305,7 @@ export default function Home() {
               onStatusChange={handleStatusChange}
               onDragOver={handleDragOver}
               onDrop={handleDrop}
+              onClickTask={handleEditTask}
             />
             <KanbanColumn
               title="Em Andamento"
@@ -282,6 +317,7 @@ export default function Home() {
               onStatusChange={handleStatusChange}
               onDragOver={handleDragOver}
               onDrop={handleDrop}
+              onClickTask={handleEditTask}
             />
             <KanbanColumn
               title="Concluído"
@@ -293,6 +329,7 @@ export default function Home() {
               onStatusChange={handleStatusChange}
               onDragOver={handleDragOver}
               onDrop={handleDrop}
+              onClickTask={handleEditTask}
             />
           </div>
         )}
@@ -306,7 +343,11 @@ export default function Home() {
                   <p className="text-slate-500 text-center py-8">Nenhuma tarefa no backlog (A Fazer).</p>
                 ) : (
                   getSortedTasksByStatus('todo').map(task => (
-                    <div key={task.id} className="flex items-start gap-4 p-4 rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors">
+                    <div 
+                      key={task.id} 
+                      className="flex items-start gap-4 p-4 rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer"
+                      onClick={() => handleEditTask(task)}
+                    >
                       <div className="flex-1">
                         <h3 className="font-semibold text-slate-800">
                           {task.emoji && <span className="mr-1">{task.emoji}</span>}
@@ -321,10 +362,19 @@ export default function Home() {
                         {task.description && <p className="text-sm text-slate-500 mt-1">{task.description}</p>}
                       </div>
                       <div className="flex gap-2">
-                        <Button variant="outline" size="sm" onClick={() => handleStatusChange(task.id, 'in-progress')}>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={(e) => { e.stopPropagation(); handleStatusChange(task.id, 'in-progress'); }}
+                        >
                           Iniciar
                         </Button>
-                        <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700 hover:bg-red-50" onClick={() => handleDeleteTask(task.id)}>
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="text-red-500 hover:text-red-700 hover:bg-red-50" 
+                          onClick={(e) => { e.stopPropagation(); handleDeleteTask(task.id); }}
+                        >
                           Excluir
                         </Button>
                       </div>
